@@ -1,0 +1,34 @@
+[package]
+name = "music-unlock-glass"
+version = "1.0.0"
+description = "音韵流光 · QQ音乐 QMC / 酷狗 KGM·VPR / 网易云 NCM 液态玻璃统一解码工坊"
+authors = ["MusicUnlockGlass"]
+edition = "2021"
+
+[lib]
+name = "music_unlock_glass_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+aes = "0.8"
+base64 = "0.22"
+id3 = "1"
+metaflac = "0.2"
+lzma-rs = "0.3"
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "macros"] }
+walkdir = "2"
+thiserror = "2"
+window-vibrancy = "0.5"
+
+[profile.release]
+lto = true
+codegen-units = 1
+opt-level = 3
+strip = true
