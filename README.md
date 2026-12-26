@@ -1,5 +1,7 @@
 # 音韵流光 · MusicUnlockGlass
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](./LICENSE)
+
 基于 **Tauri v2 + Rust + React 19 + Framer Motion + Tailwind CSS v4** 构建的现代 **Liquid Glass（液态玻璃）** 音乐格式解锁工坊。
 
 将原本分散在三个独立归档中的解锁工具统一打包为单个原生 Windows 桌面 `.exe`（完全离线运行，无外部网络请求、无弹窗）：
@@ -32,3 +34,7 @@ npx tauri build --no-bundle
 ```
 
 构建产物：`release/MusicUnlockGlass.exe`（同时保留在 `src-tauri/target/release/music-unlock-glass.exe`）。
+
+## 许可协议
+
+本项目采用 **MIT + NO CLAUDE License (MITNC-1.0)**（`SPDX-License-Identifier: LicenseRef-MITNC-1.0`）授权，完整条款见 [LICENSE](./LICENSE)。
