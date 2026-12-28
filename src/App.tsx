@@ -1,22 +1,23 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { open } from "@tauri-apps/plugin-dialog";
-import { motion } from "framer-motion";
+import { GlassSurfaceProvider } from "@/components/liquid-glass";
+import { GlassToaster, toast } from "@/components/liquid-glass/glass-toast";
 import { ActionDock } from "./components/ActionDock";
 import { DropZone } from "./components/DropZone";
 import { EngineFilterBar } from "./components/EngineFilterBar";
 import { FileQueueList } from "./components/FileQueueList";
-import { GlassToast, ToastMessage } from "./components/GlassToast";
 import { TitleBar } from "./components/TitleBar";
 import {
   BatchSummary,
   ConversionProgressEvent,
   EngineStatus,
   FileItem,
-  FILTER_AURORA,
+  FILTER_AURORA_DARK,
+  FILTER_AURORA_LIGHT,
   formatDuration,
   PlatformFilter,
   ScannedFile,
@@ -33,21 +34,7 @@ export function App() {
   const [overwrite, setOverwrite] = useState(false);
   const [engineStatus, setEngineStatus] = useState<EngineStatus | null>(null);
   const [isMaximized, setIsMaximized] = useState(false);
-  const [toast, setToast] = useState<ToastMessage | null>(null);
-  const toastTimer = useRef<number | null>(null);
-
-  const showToast = useCallback(
-    (kind: ToastMessage["kind"], text: string) => {
-      if (toastTimer.current) {
-        window.clearTimeout(toastTimer.current);
-      }
-      setToast({ id: Date.now(), kind, text });
-      toastTimer.current = window.setTimeout(() => {
-        setToast(null);
-      }, 4200);
-    },
-    []
-  );
+  const [actionResetKey, setActionResetKey] = useState(0);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -72,46 +59,43 @@ export function App() {
     };
   }, []);
 
-  const addScannedPaths = useCallback(
-    async (paths: string[]) => {
-      if (!paths.length) return;
-      try {
-        const scanned = await invoke<ScannedFile[]>("scan_paths", { paths });
-        if (scanned.length === 0) {
-          showToast(
-            "info",
-            "未发现支持的加密音频格式 (.qmc0/.qmc3/.qmcflac/.kgm/.vpr/.ncm)"
-          );
-          return;
-        }
-        let added = 0;
-        setItems((prev) => {
-          const existing = new Set(prev.map((p) => p.id.toLowerCase()));
-          const next = [...prev];
-          for (const f of scanned) {
-            if (!existing.has(f.id.toLowerCase())) {
-              existing.add(f.id.toLowerCase());
-              next.push({
-                ...f,
-                status: "queued",
-                progress: 0,
-              });
-              added++;
-            }
-          }
-          return next;
+  const addScannedPaths = useCallback(async (paths: string[]) => {
+    if (!paths.length) return;
+    try {
+      const scanned = await invoke<ScannedFile[]>("scan_paths", { paths });
+      if (scanned.length === 0) {
+        toast.info("未发现支持的加密音频", {
+          description: "支持 .qmc0 / .qmc3 / .qmcflac / .kgm / .vpr / .ncm",
         });
-        if (added > 0) {
-          showToast("success", `已加入 ${added} 首加密音频到解码队列`);
-        } else {
-          showToast("info", "所选音频已在队列中");
-        }
-      } catch (err) {
-        showToast("error", `扫描文件失败: ${String(err)}`);
+        return;
       }
-    },
-    [showToast]
-  );
+      let added = 0;
+      setItems((prev) => {
+        const existing = new Set(prev.map((p) => p.id.toLowerCase()));
+        const next = [...prev];
+        for (const f of scanned) {
+          if (!existing.has(f.id.toLowerCase())) {
+            existing.add(f.id.toLowerCase());
+            next.push({
+              ...f,
+              status: "queued",
+              progress: 0,
+            });
+            added++;
+          }
+        }
+        return next;
+      });
+      if (added > 0) {
+        setActionResetKey((k) => k + 1);
+        toast.success(`已加入 ${added} 首加密音频到解码队列`);
+      } else {
+        toast.info("所选音频已在队列中");
+      }
+    } catch (err) {
+      toast.error("扫描文件失败", { description: String(err) });
+    }
+  }, []);
 
   // Listen to native Tauri v2 file drag & drop
   useEffect(() => {
@@ -210,9 +194,9 @@ export function App() {
         addScannedPaths([selected]);
       }
     } catch (err) {
-      showToast("error", `打开文件对话框失败: ${String(err)}`);
+      toast.error("打开文件对话框失败", { description: String(err) });
     }
-  }, [addScannedPaths, showToast]);
+  }, [addScannedPaths]);
 
   const handlePickFolder = useCallback(async () => {
     try {
@@ -227,9 +211,9 @@ export function App() {
         addScannedPaths([selected]);
       }
     } catch (err) {
-      showToast("error", `打开文件夹对话框失败: ${String(err)}`);
+      toast.error("打开文件夹对话框失败", { description: String(err) });
     }
-  }, [addScannedPaths, showToast]);
+  }, [addScannedPaths]);
 
   const handlePickOutputDir = useCallback(async () => {
     try {
@@ -279,11 +263,11 @@ export function App() {
     [items]
   );
 
-  const handleStartConvert = async () => {
+  const handleStartConvert = async (): Promise<void> => {
     if (isConverting || pendingItems.length === 0) return;
     if (outputMode === "custom" && !customOutputDir) {
-      showToast("info", "请先选择自定义输出目录");
-      return;
+      toast.info("请先选择自定义输出目录");
+      throw new Error("未选择自定义输出目录");
     }
 
     setIsConverting(true);
@@ -297,20 +281,25 @@ export function App() {
         },
       });
       if (summary.failed === 0) {
-        showToast(
-          "success",
-          `成功解锁 ${summary.succeeded} 首音乐，总耗时 ${formatDuration(
-            summary.elapsedMs
-          )}`
-        );
+        toast.success(`成功解锁 ${summary.succeeded} 首音乐`, {
+          description: `总耗时 ${formatDuration(summary.elapsedMs)}`,
+        });
+      } else if (summary.succeeded === 0) {
+        toast.error(`全部解锁失败 (${summary.failed} 首)`, {
+          description: "请检查文件是否完整或格式受支持",
+        });
+        throw new Error(`全部解锁失败 (${summary.failed})`);
       } else {
-        showToast(
-          "info",
+        toast.warning(
           `解锁完成：成功 ${summary.succeeded} 首，失败 ${summary.failed} 首`
         );
       }
     } catch (err) {
-      showToast("error", `批量转换出错: ${String(err)}`);
+      if (err instanceof Error && err.message.startsWith("全部解锁失败")) {
+        throw err;
+      }
+      toast.error("批量转换出错", { description: String(err) });
+      throw err;
     } finally {
       setIsConverting(false);
     }
@@ -318,7 +307,7 @@ export function App() {
 
   const handleReveal = (outputPath: string) => {
     invoke("reveal_in_explorer", { path: outputPath }).catch((err) => {
-      showToast("error", String(err));
+      toast.error("打开资源管理器失败", { description: String(err) });
     });
   };
 
@@ -332,34 +321,29 @@ export function App() {
 
   const handleClearAll = () => {
     setItems([]);
+    setActionResetKey((k) => k + 1);
   };
 
-  const aurora = FILTER_AURORA[filter];
+  const auroraBg =
+    theme === "dark" ? FILTER_AURORA_DARK[filter] : FILTER_AURORA_LIGHT[filter];
 
   return (
-    <div
-      className={`liquid-glass-shell relative flex h-full w-full flex-col overflow-hidden ${
-        isMaximized ? "rounded-none border-0" : "rounded-[22px]"
-      }`}
-    >
-        {/* Ambient Drifting Aurora Mesh */}
-        <div className="pointer-events-none absolute inset-0 overflow-hidden">
-          <motion.div
-            animate={{ backgroundColor: aurora.a }}
-            transition={{ duration: 0.9 }}
-            className="aurora-blob-a absolute -left-24 -top-24 h-[420px] w-[420px] rounded-full blur-[95px]"
-          />
-          <motion.div
-            animate={{ backgroundColor: aurora.b }}
-            transition={{ duration: 0.9 }}
-            className="aurora-blob-b absolute -right-24 top-1/4 h-[440px] w-[440px] rounded-full blur-[105px]"
-          />
-          <motion.div
-            animate={{ backgroundColor: aurora.c }}
-            transition={{ duration: 0.9 }}
-            className="aurora-blob-c absolute bottom-[-140px] left-1/3 h-[380px] w-[380px] rounded-full blur-[100px]"
-          />
-        </div>
+    <GlassSurfaceProvider surface="liquid">
+      <div
+        className={`liquid-glass-shell relative flex h-full w-full flex-col overflow-hidden ${
+          isMaximized ? "rounded-none border-0" : "rounded-[22px]"
+        }`}
+      >
+        {/* Snapshot-friendly pure CSS aurora radial gradients + subtle 40px refraction grid */}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 transition-[background] duration-700"
+          style={{ background: auroraBg }}
+        />
+        <div
+          aria-hidden
+          className="refraction-grid pointer-events-none absolute inset-0"
+        />
 
         {/* Custom Frameless Titlebar */}
         <TitleBar
@@ -370,14 +354,14 @@ export function App() {
           engineStatus={engineStatus}
         />
 
-        {/* Engine Filter & Stats */}
+        {/* Engine Filter Tabs & Rolling Counter Stats */}
         <EngineFilterBar
           filter={filter}
           onChangeFilter={setFilter}
           items={items}
         />
 
-        {/* DropZone (Full Hero when empty, Compact Bar when queued) */}
+        {/* DropZone (Hero WebGL2 GlassCard when empty, Compact Bar when queued) */}
         <DropZone
           hasFiles={items.length > 0}
           isDraggingOver={isDraggingOver}
@@ -394,7 +378,7 @@ export function App() {
           />
         )}
 
-        {/* Floating Bottom Control Dock */}
+        {/* Bottom Control Dock */}
         <ActionDock
           outputMode={outputMode}
           customOutputDir={customOutputDir}
@@ -403,6 +387,7 @@ export function App() {
           totalCount={items.length}
           pendingCount={pendingItems.length}
           doneCount={doneCount}
+          actionResetKey={actionResetKey}
           onChangeOutputMode={setOutputMode}
           onPickOutputDir={handlePickOutputDir}
           onToggleOverwrite={() => setOverwrite((v) => !v)}
@@ -411,9 +396,16 @@ export function App() {
           onStartConvert={handleStartConvert}
         />
 
-        {/* Toast Notification */}
-        <GlassToast toast={toast} onDismiss={() => setToast(null)} />
-    </div>
+        {/* WebGL2 GlassToaster */}
+        <GlassToaster
+          side="top"
+          align="end"
+          title="解码通知"
+          labels={{ less: "收起", clear: "清空" }}
+          aria-label="解码通知"
+        />
+      </div>
+    </GlassSurfaceProvider>
   );
 }
 

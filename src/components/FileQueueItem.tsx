@@ -9,6 +9,7 @@ import {
   Loader2,
   Trash2,
 } from "lucide-react";
+import { GlassButton } from "@/components/liquid-glass";
 import {
   FileItem,
   formatBytes,
@@ -31,13 +32,6 @@ export const FileQueueItem: React.FC<FileQueueItemProps> = ({
   onReveal,
 }) => {
   const meta = PLATFORM_META[item.platform];
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-    e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
-  };
-
   const displayTitle = item.title || item.fileName;
   const subText = item.artist
     ? `${item.artist}${item.album ? ` · ${item.album}` : ""}`
@@ -50,8 +44,7 @@ export const FileQueueItem: React.FC<FileQueueItemProps> = ({
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, x: -24, scale: 0.94 }}
       transition={SPRING_FLUID}
-      onMouseMove={handleMouseMove}
-      className="liquid-glass-card liquid-sheen group relative overflow-hidden rounded-2xl px-4 py-3"
+      className="glass-panel glass-panel-interactive group relative overflow-hidden rounded-2xl px-4 py-3"
     >
       {/* Liquid fill progress bar at bottom edge during/after conversion */}
       {(item.status === "converting" || item.status === "done") && (
@@ -68,12 +61,11 @@ export const FileQueueItem: React.FC<FileQueueItemProps> = ({
       )}
 
       <div className="flex items-center gap-3.5">
-        {/* Album Cover or Stylized Glass Disc */}
+        {/* Album Cover or Stylized Disc */}
         <div
           className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/20"
           style={{
             background: meta.badgeBg,
-            boxShadow: `0 4px 16px ${meta.glow}`,
           }}
         >
           {item.coverDataUrl ? (
@@ -130,14 +122,14 @@ export const FileQueueItem: React.FC<FileQueueItemProps> = ({
         </div>
 
         {/* Format Transform Pill */}
-        <div className="hidden md:flex items-center gap-1.5 liquid-glass-pill rounded-full px-2.5 py-1 text-[11px] font-medium uppercase">
+        <div className="hidden md:flex items-center gap-1.5 rounded-full border border-[var(--panel-border)] px-2.5 py-1 text-[11px] font-medium uppercase">
           <span className="text-[var(--text-secondary)]">{item.ext}</span>
           <ArrowRight className="h-3 w-3 text-[var(--text-muted)]" />
           <span
             className={
               item.outputFormat
                 ? "text-emerald-400 font-semibold"
-                : "text-cyan-300"
+                : "text-sky-400"
             }
           >
             {item.outputFormat
@@ -151,13 +143,13 @@ export const FileQueueItem: React.FC<FileQueueItemProps> = ({
         {/* Status & Actions */}
         <div className="flex shrink-0 items-center gap-2">
           {item.status === "queued" && (
-            <span className="liquid-glass-pill rounded-full px-2.5 py-1 text-[11px] text-[var(--text-secondary)]">
+            <span className="rounded-full border border-[var(--panel-border)] px-2.5 py-1 text-[11px] text-[var(--text-secondary)]">
               等待解锁
             </span>
           )}
 
           {item.status === "converting" && (
-            <div className="flex items-center gap-1.5 rounded-full bg-cyan-500/15 border border-cyan-400/35 px-2.5 py-1 text-[11px] font-medium text-cyan-300 tabular-nums">
+            <div className="flex items-center gap-1.5 rounded-full border border-sky-400/35 bg-sky-500/15 px-2.5 py-1 text-[11px] font-medium text-sky-400 tabular-nums">
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
               <span>{Math.round(item.progress)}%</span>
             </div>
@@ -168,9 +160,9 @@ export const FileQueueItem: React.FC<FileQueueItemProps> = ({
               initial={{ scale: 0.75, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={SPRING_BOUNCY}
-              className="flex items-center gap-1.5"
+              className="flex items-center gap-2"
             >
-              <div className="flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 px-2.5 py-1 text-[11px] font-medium text-emerald-400">
+              <div className="flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-medium text-emerald-400">
                 <CheckCircle2 className="h-3.5 w-3.5" />
                 <span>
                   完成{" "}
@@ -181,18 +173,14 @@ export const FileQueueItem: React.FC<FileQueueItemProps> = ({
               </div>
 
               {item.outputPath && (
-                <motion.button
-                  type="button"
+                <GlassButton
+                  size="sm"
+                  icon={<FolderOpen />}
+                  iconPosition="start"
                   onClick={() => onReveal(item.outputPath!)}
-                  whileHover={{ scale: 1.07 }}
-                  whileTap={{ scale: 0.92 }}
-                  transition={SPRING_SNAPPY}
-                  title="在资源管理器中定位文件"
-                  className="liquid-glass-pill flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium text-[var(--text-primary)] hover:bg-white/20 cursor-pointer"
                 >
-                  <FolderOpen className="h-3.5 w-3.5 text-cyan-300" />
-                  <span>打开位置</span>
-                </motion.button>
+                  打开位置
+                </GlassButton>
               )}
             </motion.div>
           )}
@@ -202,7 +190,7 @@ export const FileQueueItem: React.FC<FileQueueItemProps> = ({
               initial={{ scale: 0.75, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={SPRING_BOUNCY}
-              className="flex items-center gap-1 rounded-full bg-rose-500/15 border border-rose-400/35 px-2.5 py-1 text-[11px] font-medium text-rose-400"
+              className="flex items-center gap-1 rounded-full border border-rose-400/35 bg-rose-500/15 px-2.5 py-1 text-[11px] font-medium text-rose-400"
             >
               <AlertTriangle className="h-3.5 w-3.5" />
               <span>失败</span>

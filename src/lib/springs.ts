@@ -123,30 +123,50 @@ export const PLATFORM_META: Record<
   },
 };
 
-export const FILTER_AURORA: Record<
-  PlatformFilter,
-  { a: string; b: string; c: string }
-> = {
-  all: {
-    a: "rgba(34, 211, 238, 0.32)",
-    b: "rgba(139, 92, 246, 0.30)",
-    c: "rgba(244, 63, 94, 0.24)",
-  },
-  qmc: {
-    a: "rgba(16, 185, 129, 0.36)",
-    b: "rgba(45, 212, 191, 0.28)",
-    c: "rgba(59, 130, 246, 0.22)",
-  },
-  kgm: {
-    a: "rgba(56, 189, 248, 0.38)",
-    b: "rgba(99, 102, 241, 0.30)",
-    c: "rgba(34, 211, 238, 0.24)",
-  },
-  ncm: {
-    a: "rgba(244, 63, 94, 0.35)",
-    b: "rgba(251, 146, 60, 0.26)",
-    c: "rgba(168, 85, 247, 0.26)",
-  },
+export const FILTER_AURORA_DARK: Record<PlatformFilter, string> = {
+  all: [
+    "radial-gradient(680px circle at 12% 10%, rgba(14, 165, 233, 0.36), transparent 62%)",
+    "radial-gradient(640px circle at 88% 28%, rgba(139, 92, 246, 0.34), transparent 60%)",
+    "radial-gradient(600px circle at 45% 96%, rgba(236, 72, 153, 0.26), transparent 60%)",
+  ].join(", "),
+  qmc: [
+    "radial-gradient(680px circle at 15% 14%, rgba(16, 185, 129, 0.40), transparent 62%)",
+    "radial-gradient(640px circle at 86% 32%, rgba(20, 184, 166, 0.32), transparent 60%)",
+    "radial-gradient(580px circle at 46% 96%, rgba(56, 189, 248, 0.24), transparent 60%)",
+  ].join(", "),
+  kgm: [
+    "radial-gradient(680px circle at 14% 12%, rgba(56, 189, 248, 0.42), transparent 62%)",
+    "radial-gradient(640px circle at 86% 30%, rgba(99, 102, 241, 0.34), transparent 60%)",
+    "radial-gradient(580px circle at 48% 96%, rgba(34, 211, 238, 0.26), transparent 60%)",
+  ].join(", "),
+  ncm: [
+    "radial-gradient(680px circle at 14% 12%, rgba(244, 63, 94, 0.38), transparent 62%)",
+    "radial-gradient(640px circle at 86% 30%, rgba(251, 146, 60, 0.28), transparent 60%)",
+    "radial-gradient(580px circle at 48% 96%, rgba(168, 85, 247, 0.28), transparent 60%)",
+  ].join(", "),
+};
+
+export const FILTER_AURORA_LIGHT: Record<PlatformFilter, string> = {
+  all: [
+    "radial-gradient(680px circle at 12% 10%, rgba(56, 189, 248, 0.34), transparent 62%)",
+    "radial-gradient(640px circle at 88% 28%, rgba(167, 139, 250, 0.30), transparent 60%)",
+    "radial-gradient(600px circle at 45% 96%, rgba(244, 114, 182, 0.24), transparent 60%)",
+  ].join(", "),
+  qmc: [
+    "radial-gradient(680px circle at 15% 14%, rgba(52, 211, 153, 0.36), transparent 62%)",
+    "radial-gradient(640px circle at 86% 32%, rgba(45, 212, 191, 0.28), transparent 60%)",
+    "radial-gradient(580px circle at 46% 96%, rgba(96, 165, 250, 0.22), transparent 60%)",
+  ].join(", "),
+  kgm: [
+    "radial-gradient(680px circle at 14% 12%, rgba(56, 189, 248, 0.38), transparent 62%)",
+    "radial-gradient(640px circle at 86% 30%, rgba(129, 140, 248, 0.30), transparent 60%)",
+    "radial-gradient(580px circle at 48% 96%, rgba(34, 211, 238, 0.24), transparent 60%)",
+  ].join(", "),
+  ncm: [
+    "radial-gradient(680px circle at 14% 12%, rgba(251, 113, 133, 0.36), transparent 62%)",
+    "radial-gradient(640px circle at 86% 30%, rgba(253, 186, 116, 0.28), transparent 60%)",
+    "radial-gradient(580px circle at 48% 96%, rgba(192, 132, 252, 0.24), transparent 60%)",
+  ].join(", "),
 };
 
 export function formatBytes(bytes: number): string {

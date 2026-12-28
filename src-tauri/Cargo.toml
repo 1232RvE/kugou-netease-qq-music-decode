@@ -1,6 +1,6 @@
 [package]
 name = "music-unlock-glass"
-version = "1.0.0"
+version = "1.1.0"
 description = "音韵流光 · QQ音乐 QMC / 酷狗 KGM·VPR / 网易云 NCM 液态玻璃统一解码工坊"
 authors = ["MusicUnlockGlass"]
 edition = "2021"

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { type CSSProperties } from "react";
 import { motion } from "framer-motion";
 import {
   FileAudio2,
@@ -9,11 +9,12 @@ import {
   UploadCloud,
 } from "lucide-react";
 import {
-  PLATFORM_META,
-  SPRING_BOUNCY,
-  SPRING_FLUID,
-  SPRING_SNAPPY,
-} from "../lib/springs";
+  GlassButton,
+  GlassButtonGroup,
+  GlassButtonGroupItem,
+  GlassCard,
+} from "@/components/liquid-glass";
+import { PLATFORM_META, SPRING_BOUNCY, SPRING_FLUID } from "../lib/springs";
 
 interface DropZoneProps {
   hasFiles: boolean;
@@ -22,41 +23,94 @@ interface DropZoneProps {
   onPickFolder: () => void;
 }
 
+const MARQUEE_COLORS = [
+  "#0ea5e9",
+  "#6366f1",
+  "#ec4899",
+  "#10b981",
+  "#f59e0b",
+  "#8b5cf6",
+];
+
+const FADE_MASK = `url("data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 1" preserveAspectRatio="none"><linearGradient id="f"><stop offset="0" stop-opacity="0"/><stop offset=".12"/><stop offset=".88"/><stop offset="1" stop-opacity="0"/></linearGradient><rect width="100" height="1" fill="url(#f)"/></svg>'
+)}")`;
+
+const fadeStyle: CSSProperties = {
+  maskImage: FADE_MASK,
+  WebkitMaskImage: FADE_MASK,
+  maskSize: "100% 100%",
+  WebkitMaskSize: "100% 100%",
+  maskRepeat: "no-repeat",
+  WebkitMaskRepeat: "no-repeat",
+};
+
+function MarqueeRow({
+  shift,
+  seconds,
+  reverse = false,
+}: {
+  shift: number;
+  seconds: number;
+  reverse?: boolean;
+}) {
+  const pills = [...MARQUEE_COLORS, ...MARQUEE_COLORS].map(
+    (_, i) => MARQUEE_COLORS[(i + shift) % MARQUEE_COLORS.length]
+  );
+  return (
+    <div
+      data-glass-marquee
+      className="flex w-max"
+      style={
+        {
+          "--glass-marquee-duration": `${seconds}s`,
+          animationDirection: reverse ? "reverse" : undefined,
+        } as CSSProperties
+      }
+    >
+      {[0, 1].map((half) => (
+        <div key={half} className="flex gap-3 pr-3">
+          {pills.map((color, i) => (
+            <span
+              key={i}
+              className="h-11 w-24 shrink-0 rounded-full opacity-80"
+              style={{ background: color }}
+            />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export const DropZone: React.FC<DropZoneProps> = ({
   hasFiles,
   isDraggingOver,
   onPickFiles,
   onPickFolder,
 }) => {
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty("--mx", `${e.clientX - rect.left}px`);
-    e.currentTarget.style.setProperty("--my", `${e.clientY - rect.top}px`);
-  };
-
   if (hasFiles) {
     return (
       <motion.div
         layout
         transition={SPRING_FLUID}
-        onMouseMove={handleMouseMove}
         animate={{
-          scale: isDraggingOver ? 1.015 : 1,
+          scale: isDraggingOver ? 1.01 : 1,
           borderColor: isDraggingOver
-            ? "rgba(56, 189, 248, 0.8)"
-            : "var(--glass-card-border)",
+            ? "rgba(56, 189, 248, 0.85)"
+            : "var(--panel-border)",
         }}
-        className="liquid-glass-card liquid-sheen mx-5 mb-3 flex items-center justify-between gap-4 rounded-2xl px-4 py-2.5"
+        className="glass-panel mx-5 mb-3 flex items-center justify-between gap-4 rounded-2xl px-4 py-2.5"
       >
         <div className="flex items-center gap-3">
           <motion.div
             animate={
               isDraggingOver
-                ? { scale: [1, 1.15, 1], rotate: [0, 8, -8, 0] }
+                ? { scale: [1, 1.14, 1], rotate: [0, 8, -8, 0] }
                 : { scale: 1, rotate: 0 }
             }
             transition={SPRING_BOUNCY}
-            className="flex h-9 w-9 items-center justify-center rounded-xl bg-cyan-500/15 border border-cyan-400/30 text-cyan-300"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-sky-400/35 bg-sky-500/15 text-sky-400"
           >
             <UploadCloud className="h-4.5 w-4.5" />
           </motion.div>
@@ -72,166 +126,129 @@ export const DropZone: React.FC<DropZoneProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <motion.button
-            type="button"
-            onClick={onPickFiles}
-            whileHover={{ scale: 1.04, y: -1 }}
-            whileTap={{ scale: 0.95 }}
-            transition={SPRING_SNAPPY}
-            className="liquid-glass-pill flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-[12px] font-medium text-[var(--text-primary)] hover:bg-white/15 cursor-pointer"
-          >
-            <Plus className="h-3.5 w-3.5 text-cyan-300" />
-            <span>添加文件</span>
-          </motion.button>
-
-          <motion.button
-            type="button"
-            onClick={onPickFolder}
-            whileHover={{ scale: 1.04, y: -1 }}
-            whileTap={{ scale: 0.95 }}
-            transition={SPRING_SNAPPY}
-            className="liquid-glass-pill flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-[12px] font-medium text-[var(--text-primary)] hover:bg-white/15 cursor-pointer"
-          >
-            <FolderPlus className="h-3.5 w-3.5 text-indigo-300" />
-            <span>扫描文件夹</span>
-          </motion.button>
-        </div>
+        <GlassButtonGroup size="md" aria-label="添加音频">
+          <GlassButtonGroupItem onClick={onPickFiles}>
+            <Plus className="mr-1 h-4 w-4 text-sky-400" />
+            添加文件
+          </GlassButtonGroupItem>
+          <GlassButtonGroupItem onClick={onPickFolder}>
+            <FolderPlus className="mr-1 h-4 w-4 text-indigo-400" />
+            扫描文件夹
+          </GlassButtonGroupItem>
+        </GlassButtonGroup>
       </motion.div>
     );
   }
 
   return (
-    <motion.div
-      layout
-      transition={SPRING_FLUID}
-      onMouseMove={handleMouseMove}
-      animate={{
-        scale: isDraggingOver ? 1.02 : 1,
-      }}
-      className="liquid-glass-card liquid-sheen relative mx-5 mb-4 flex flex-1 flex-col items-center justify-center overflow-hidden rounded-[24px] px-6 py-10 text-center"
-      style={{
-        borderColor: isDraggingOver
-          ? "rgba(56, 189, 248, 0.85)"
-          : "var(--glass-card-border)",
-        boxShadow: isDraggingOver
-          ? "0 0 48px rgba(56, 189, 248, 0.25), inset 0 1px 0 rgba(255,255,255,0.45)"
-          : undefined,
-      }}
-    >
-      {/* Subtle animated concentric glass rings */}
-      <motion.div
-        animate={{
-          scale: isDraggingOver ? [1, 1.12, 1] : [1, 1.04, 1],
-          opacity: isDraggingOver ? [0.45, 0.75, 0.45] : [0.22, 0.35, 0.22],
-        }}
-        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-        className="pointer-events-none absolute h-72 w-72 rounded-full border border-cyan-300/25"
-      />
-      <motion.div
-        animate={{
-          scale: isDraggingOver ? [1.08, 1.22, 1.08] : [1.05, 1.12, 1.05],
-          opacity: isDraggingOver ? [0.3, 0.6, 0.3] : [0.12, 0.22, 0.12],
-        }}
-        transition={{ duration: 5.5, repeat: Infinity, ease: "easeInOut" }}
-        className="pointer-events-none absolute h-[24rem] w-[24rem] rounded-full border border-indigo-300/20"
-      />
-
-      {/* Central floating liquid crystal icon */}
-      <motion.div
-        animate={{
-          y: isDraggingOver ? -8 : [0, -6, 0],
-          scale: isDraggingOver ? 1.12 : 1,
-        }}
-        transition={
-          isDraggingOver
-            ? SPRING_BOUNCY
-            : { duration: 4, repeat: Infinity, ease: "easeInOut" }
-        }
-        className="relative mb-5 flex h-20 w-20 items-center justify-center rounded-[26px] border border-white/35 shadow-2xl"
-        style={{
-          background:
-            "linear-gradient(145deg, rgba(34,211,238,0.28), rgba(129,140,248,0.30) 55%, rgba(244,114,182,0.26))",
-          boxShadow:
-            "0 16px 36px rgba(56, 189, 248, 0.22), inset 0 1.5px 1px rgba(255,255,255,0.6)",
-        }}
+    <div className="relative mx-5 mb-4 flex flex-1 flex-col items-center justify-center overflow-hidden rounded-[24px] px-6 py-8">
+      {/* Moving pure-CSS color ribbons refracted by the hero GlassCard rim */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 flex flex-col justify-center gap-4 overflow-hidden"
+        style={fadeStyle}
       >
-        <Music2 className="h-9 w-9 text-white drop-shadow-md" />
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ duration: 16, repeat: Infinity, ease: "linear" }}
-          className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full border border-white/40 bg-white/15 backdrop-blur-md"
+        <MarqueeRow shift={0} seconds={42} />
+        <MarqueeRow shift={2} seconds={50} reverse />
+        <MarqueeRow shift={4} seconds={46} />
+      </div>
+
+      {/* Hero WebGL2 GlassCard */}
+      <motion.div
+        layout
+        transition={SPRING_FLUID}
+        animate={{ scale: isDraggingOver ? 1.025 : 1 }}
+        className="relative z-10 w-full max-w-2xl"
+      >
+        <GlassCard
+          live
+          surface="frosted"
+          adaptive
+          className="flex w-full flex-col items-center rounded-[28px] px-8 py-9 text-center"
         >
-          <Sparkles className="h-3.5 w-3.5 text-cyan-200" />
-        </motion.div>
-      </motion.div>
-
-      <h2 className="text-[20px] font-semibold tracking-wide text-[var(--text-primary)]">
-        {isDraggingOver
-          ? "松开鼠标，立即导入音频队列"
-          : "拖入 QQ音乐 / 酷狗 / 网易云 加密音频"}
-      </h2>
-      <p className="mt-2 max-w-lg text-[13px] leading-relaxed text-[var(--text-secondary)]">
-        全格式纯本地 Rust 高速无损解密，无需联网、不上传文件，自动还原 MP3 / FLAC 原生音质与专辑封面元数据
-      </p>
-
-      {/* Format crystal pills */}
-      <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
-        {(["qmc", "kgm", "ncm"] as const).map((plat, idx) => {
-          const meta = PLATFORM_META[plat];
-          return (
+          <motion.div
+            animate={{
+              y: isDraggingOver ? -6 : [0, -5, 0],
+              scale: isDraggingOver ? 1.1 : 1,
+            }}
+            transition={
+              isDraggingOver
+                ? SPRING_BOUNCY
+                : { duration: 4, repeat: Infinity, ease: "easeInOut" }
+            }
+            className="relative mb-5 flex h-18 w-18 items-center justify-center rounded-[24px] border border-white/40"
+            style={{
+              background:
+                "linear-gradient(145deg, rgba(14,165,233,0.9), rgba(99,102,241,0.92) 55%, rgba(236,72,153,0.88))",
+            }}
+          >
+            <Music2 className="h-8 w-8 text-white" />
             <motion.div
-              key={plat}
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ ...SPRING_BOUNCY, delay: idx * 0.06 }}
-              whileHover={{ y: -2, scale: 1.04 }}
-              className="flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[11.5px] font-medium backdrop-blur-md"
-              style={{
-                background: meta.badgeBg,
-                color: meta.badgeText,
-                border: `1px solid ${meta.badgeBorder}`,
-              }}
+              animate={{ rotate: 360 }}
+              transition={{ duration: 16, repeat: Infinity, ease: "linear" }}
+              className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full border border-white/40 bg-slate-900/40 text-cyan-200"
             >
-              <span className="font-semibold">{meta.shortName}</span>
-              <span className="opacity-75">{meta.extsLabel}</span>
+              <Sparkles className="h-3.5 w-3.5" />
             </motion.div>
-          );
-        })}
-      </div>
+          </motion.div>
 
-      {/* Action Buttons */}
-      <div className="mt-7 flex items-center gap-3.5">
-        <motion.button
-          type="button"
-          onClick={onPickFiles}
-          whileHover={{ scale: 1.05, y: -2 }}
-          whileTap={{ scale: 0.94 }}
-          transition={SPRING_BOUNCY}
-          className="flex items-center gap-2 rounded-2xl border border-white/35 px-5 py-2.5 text-[13.5px] font-semibold text-white shadow-lg cursor-pointer"
-          style={{
-            background:
-              "linear-gradient(135deg, rgba(14,165,233,0.92), rgba(99,102,241,0.92))",
-            boxShadow:
-              "0 10px 26px rgba(56, 189, 248, 0.34), inset 0 1px 0 rgba(255,255,255,0.55)",
-          }}
-        >
-          <FileAudio2 className="h-4 w-4" />
-          <span>选择音乐文件</span>
-        </motion.button>
+          <h2 className="text-[20px] font-semibold tracking-wide">
+            {isDraggingOver
+              ? "松开鼠标，立即导入音频队列"
+              : "拖入 QQ音乐 / 酷狗 / 网易云 加密音频"}
+          </h2>
+          <p className="mt-2 max-w-lg text-[13px] leading-relaxed opacity-80">
+            纯本地 Rust 高速无损解密，无需联网、不上传文件，自动还原 MP3 / FLAC 原生音质与专辑封面元数据
+          </p>
 
-        <motion.button
-          type="button"
-          onClick={onPickFolder}
-          whileHover={{ scale: 1.05, y: -2 }}
-          whileTap={{ scale: 0.94 }}
-          transition={SPRING_BOUNCY}
-          className="liquid-glass-pill flex items-center gap-2 rounded-2xl px-5 py-2.5 text-[13.5px] font-medium text-[var(--text-primary)] hover:bg-white/15 cursor-pointer"
-        >
-          <FolderPlus className="h-4 w-4 text-cyan-300" />
-          <span>扫描整个文件夹</span>
-        </motion.button>
-      </div>
-    </motion.div>
+          {/* Format indicator pills */}
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+            {(["qmc", "kgm", "ncm"] as const).map((plat, idx) => {
+              const meta = PLATFORM_META[plat];
+              return (
+                <motion.div
+                  key={plat}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ ...SPRING_BOUNCY, delay: idx * 0.05 }}
+                  className="flex items-center gap-2 rounded-full px-3 py-1 text-[11.5px] font-medium"
+                  style={{
+                    background: meta.badgeBg,
+                    color: meta.badgeText,
+                    border: `1px solid ${meta.badgeBorder}`,
+                  }}
+                >
+                  <span className="font-semibold">{meta.shortName}</span>
+                  <span className="opacity-80">{meta.extsLabel}</span>
+                </motion.div>
+              );
+            })}
+          </div>
+
+          {/* Action buttons: uniform size="lg", gap-3 (>= 8px) */}
+          <div className="mt-7 flex items-center gap-3">
+            <GlassButton
+              size="lg"
+              material="tinted"
+              className="bg-sky-500 text-white"
+              icon={<FileAudio2 />}
+              iconPosition="start"
+              onClick={onPickFiles}
+            >
+              选择音乐文件
+            </GlassButton>
+
+            <GlassButton
+              size="lg"
+              icon={<FolderPlus />}
+              iconPosition="start"
+              onClick={onPickFolder}
+            >
+              扫描整个文件夹
+            </GlassButton>
+          </div>
+        </GlassCard>
+      </motion.div>
+    </div>
   );
 };

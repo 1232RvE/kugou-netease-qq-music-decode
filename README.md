@@ -14,8 +14,8 @@
 
 ## 特性亮点
 
-- **液态玻璃美学（Liquid Glass）**：无边框透明圆角窗体、多层磨砂折射高光、跟随鼠标的焦散光斑、随平台筛选标签平滑过渡的极光流光背景，支持**深海流光（暗色）**与**冰晶透亮（浅色）**双主题切换。
-- **弹簧物理动效（Spring Physics）**：队列增删布局平滑重排、磁吸拖拽扩展区、滑动胶囊选项卡、液体波浪进度条与弹性开关。
+- **WebGL2 折射液态玻璃（v1.1.0）**：完整接入 [`bilalgursen/liquid-glass`](https://github.com/bilalgursen/liquid-glass)（MIT 许可）原生 WebGL2 折射组件库（`GlassButton`、`GlassActionButton`、`GlassTabs`、`GlassCard`、`GlassBadge`、`GlassButtonGroup`、`GlassCounter`、`Switch`、`GlassToaster`），配合纯 CSS 极光径向渐变与 40px 几何细网格，使每个按钮、标签透镜、开关与卡片都能实时折射背景色彩与线条。
+- **弹簧物理动效与双主题**：队列增删布局平滑重排、液体融滴异步动作按钮（`GlassActionButton`）、滚动数字鼓（`GlassCounter`）、磁吸拖拽扩展区，支持**深海流光（暗色）**与**冰晶透亮（浅色）**双主题实时切换。
 - **多核并发批处理**：支持直接拖拽文件/文件夹或批量扫描，Tokio 多线程并发解码并实时推送逐文件进度与专辑封面预览。
 - **单文件绿色分发**：前端静态资源、`kgm.mask` 掩码库与应用图标全部编译内嵌于单个 `MusicUnlockGlass.exe`。
 
